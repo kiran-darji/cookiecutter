@@ -1,7 +1,7 @@
 # Project generator built on copier.
 # Usage: just new <name> [language] [dest-dir]
 
-copier := "uvx copier"
+copier := "uvx 'copier>=9.5'"
 templates_dir := justfile_directory() / "templates"
 
 # List available commands

@@ -4,6 +4,7 @@
 _subdirectory: "templates/{{ language }}"
 _answers_file: .copier-answers.yml
 _templates_suffix: .jinja
+_min_copier_version: "9.5.0"
 
 # ---------------------------------------------------------------- common ----
 language:
@@ -79,13 +80,16 @@ _tasks:
   # python
   - command: uv sync
     when: "{{ language == 'python' }}"
-  # common
-  - git init -q -b main
-  - git add -A
-  - git commit -q -m "Initial commit from cookiecutter ({{ language }} template)"
+  # common (first generation only; `copier update` must not re-init or re-commit)
+  - command: git init -q -b main
+    when: "{{ _copier_operation == 'copy' }}"
+  - command: git add -A
+    when: "{{ _copier_operation == 'copy' }}"
+  - command: git commit -q -m "Initial commit from cookiecutter ({{ language }} template)"
+    when: "{{ _copier_operation == 'copy' }}"
   - command: >-
       gh repo create {{ github_owner }}/{{ project_name }}
       --{{ github_visibility }}
       {% if description %}--description "{{ description }}"{% endif %}
       --source . --remote origin --push
-    when: "{{ create_github_repo }}"
+    when: "{{ _copier_operation == 'copy' and create_github_repo }}"

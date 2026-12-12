@@ -6,7 +6,7 @@ a matching GitHub repo created and pushed via `gh`.
 
 ## Requirements
 
-- [uv](https://docs.astral.sh/uv/) (copier runs via `uvx copier`)
+- [uv](https://docs.astral.sh/uv/) (copier >= 9.5 runs via `uvx`)
 - [just](https://github.com/casey/just)
 - [gh](https://cli.github.com/), authenticated (`gh auth login`)
 
