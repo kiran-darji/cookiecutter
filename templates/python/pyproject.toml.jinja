@@ -1,0 +1,28 @@
+[project]
+name = "{{ project_name }}"
+version = "0.1.0"
+description = "{{ description or 'Add your description here' }}"
+readme = "README.md"
+authors = [
+    { name = "{{ author_name }}", email = "{{ author_email }}" }
+]
+requires-python = ">={{ python_version }}"
+dependencies = [
+{%- if use_torch %}
+    "torch>=2.4.1",
+    "torchvision>=0.19.1",
+{%- endif %}
+]
+
+[project.scripts]
+{{ project_name }} = "{{ package_name }}:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.5",
+    "ruff>=0.17.6",
+]

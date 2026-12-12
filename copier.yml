@@ -1,0 +1,91 @@
+# Copier configuration for all project templates.
+# Each language lives in templates/<language>/ and is selected via `language`.
+
+_subdirectory: "templates/{{ language }}"
+_answers_file: .copier-answers.yml
+_templates_suffix: .jinja
+
+# ---------------------------------------------------------------- common ----
+language:
+  type: str
+  help: Which language template?
+  choices:
+    # >>> languages (managed by `just new-template`)
+    - python
+    # <<< languages
+
+project_name:
+  type: str
+  help: Project / repository name
+  validator: >-
+    {% if not (project_name | regex_search('^[a-zA-Z][a-zA-Z0-9_-]*$')) %}
+    Must start with a letter and contain only letters, digits, '-' or '_'.
+    {% endif %}
+
+description:
+  type: str
+  help: Short description
+  default: ""
+
+author_name:
+  type: str
+  help: Author name
+  default: Kiran Darji
+
+author_email:
+  type: str
+  help: Author email
+  default: 74143060+kiran-darji@users.noreply.github.com
+
+github_owner:
+  type: str
+  help: GitHub user or organisation
+  default: kiran-darji
+
+create_github_repo:
+  type: bool
+  help: Create the GitHub repository and push the initial commit?
+  default: true
+
+github_visibility:
+  type: str
+  help: GitHub repository visibility
+  choices: [private, public]
+  default: private
+  when: "{{ create_github_repo }}"
+
+# ---------------------------------------------------------------- python ----
+package_name:
+  type: str
+  help: Python import package name
+  default: "{{ project_name | lower | replace('-', '_') }}"
+  when: "{{ language == 'python' }}"
+
+python_version:
+  type: str
+  help: Python version
+  default: "3.15"
+  when: "{{ language == 'python' }}"
+
+use_torch:
+  type: bool
+  help: Add PyTorch (torch + torchvision) dependencies?
+  default: false
+  when: "{{ language == 'python' }}"
+
+# ----------------------------------------------------------------- tasks ----
+# Tasks run inside the generated project. Requires `--trust`.
+_tasks:
+  # python
+  - command: uv sync
+    when: "{{ language == 'python' }}"
+  # common
+  - git init -q -b main
+  - git add -A
+  - git commit -q -m "Initial commit from cookiecutter ({{ language }} template)"
+  - command: >-
+      gh repo create {{ github_owner }}/{{ project_name }}
+      --{{ github_visibility }}
+      {% if description %}--description "{{ description }}"{% endif %}
+      --source . --remote origin --push
+    when: "{{ create_github_repo }}"

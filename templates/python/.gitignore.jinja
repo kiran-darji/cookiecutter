@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+{%- if use_torch %}
+data/
+*.pt
+*.ckpt
+.ipynb_checkpoints/
+{%- endif %}
