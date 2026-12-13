@@ -1,0 +1,47 @@
+# List available commands
+default:
+    @just --list
+
+# Compile (debug)
+build:
+    cargo build --all-targets
+{%- if crate_kind == 'bin' %}
+
+# Run the CLI entry point
+run *args:
+    cargo run -- {% raw %}{{args}}{% endraw %}
+
+# Build an optimised release binary (target/release/{{ project_name }})
+release:
+    cargo build --release
+{%- endif %}
+
+# Type-check without producing binaries (fast)
+check:
+    cargo check --all-targets
+
+# Lint and check formatting
+lint:
+    cargo fmt --check
+    cargo clippy --all-targets -- -D warnings
+
+# Auto-format and fix lint issues
+fmt:
+    cargo fmt
+    cargo clippy --all-targets --fix --allow-dirty --allow-staged
+
+# Run tests
+test *args:
+    cargo test {% raw %}{{args}}{% endraw %}
+
+# Build and open API docs
+doc:
+    cargo doc --no-deps --open
+
+# Add a dependency, e.g. `just add serde --features derive`
+add *args:
+    cargo add {% raw %}{{args}}{% endraw %}
+
+# Remove build artifacts
+clean:
+    cargo clean

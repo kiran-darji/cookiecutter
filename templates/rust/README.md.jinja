@@ -1,0 +1,34 @@
+# {{ project_name }}
+{% if description %}
+{{ description }}
+{% endif %}
+## Development
+
+Requires [rustup](https://rustup.rs/) and [just](https://github.com/casey/just).
+The toolchain is pinned in `rust-toolchain.toml` and installed automatically.
+
+```sh
+just build  # compile
+{%- if crate_kind == 'bin' %}
+just run    # run the CLI
+{%- endif %}
+just test   # run tests
+just lint   # clippy + format check
+just fmt    # auto-format
+just add X  # add a dependency (cargo add)
+```
+
+## Layout
+
+```
+Cargo.toml        # package metadata + dependencies (like pyproject.toml)
+Cargo.lock        # exact resolved versions (like uv.lock)
+src/lib.rs        # library crate root: declare modules with `mod foo;`
+{%- if crate_kind == 'bin' %}
+src/main.rs       # binary entry point, calls into the library
+{%- endif %}
+tests/            # integration tests (public API only)
+```
+
+Add a module: create `src/foo.rs`, then add `pub mod foo;` to `src/lib.rs`.
+For a nested module use `src/foo/mod.rs` or `src/foo.rs` + `src/foo/bar.rs`.

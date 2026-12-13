@@ -30,6 +30,7 @@ in the generated project so `just update` can re-apply template changes.
 | Language | Contents |
 |----------|----------|
 | python   | uv + `uv_build`, ruff, pytest, justfile, `src/` layout, optional torch/torchvision |
+| rust     | cargo (bin+lib or lib), rust-toolchain.toml, clippy, rustfmt, justfile, `tests/` integration tests |
 
 ## Adding a language
 
