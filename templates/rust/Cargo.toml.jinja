@@ -16,10 +16,20 @@ path = "src/lib.rs"
 [[bin]]
 name = "{{ project_name }}"
 path = "src/main.rs"
+{%- elif crate_kind == 'leptos' %}
+
+# Binary crate: src/main.rs mounts the app; trunk compiles it to wasm.
+[[bin]]
+name = "{{ project_name }}"
+path = "src/main.rs"
 {%- endif %}
 
 # Runtime dependencies: `cargo add <crate>`
 [dependencies]
+{%- if crate_kind == 'leptos' %}
+leptos = { version = "0.8", features = ["csr"] }
+console_error_panic_hook = "0.1"
+{%- endif %}
 
 # Test/bench-only dependencies: `cargo add --dev <crate>`
 [dev-dependencies]
@@ -33,3 +43,8 @@ all = { level = "warn", priority = -1 }
 [profile.release]
 lto = true
 codegen-units = 1
+{%- if crate_kind == 'leptos' %}
+# Small wasm bundle: optimise for size, no unwinding machinery.
+opt-level = "z"
+panic = "abort"
+{%- endif %}

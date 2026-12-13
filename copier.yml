@@ -82,6 +82,7 @@ crate_kind:
   choices:
     "Binary (CLI in src/main.rs + library in src/lib.rs)": bin
     "Library only (src/lib.rs)": lib
+    "Leptos static site (client-side rendered, built with trunk)": leptos
   default: bin
   when: "{{ language == 'rust' }}"
 
@@ -112,6 +113,8 @@ _tasks:
   # rust
   - command: cargo generate-lockfile
     when: "{{ language == 'rust' }}"
+  - command: rustup target add wasm32-unknown-unknown
+    when: "{{ language == 'rust' and crate_kind == 'leptos' }}"
   # common (first generation only; `copier update` must not re-init or re-commit)
   - command: git init -q -b main
     when: "{{ _copier_operation == 'copy' }}"

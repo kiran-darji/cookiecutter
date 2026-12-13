@@ -1,3 +1,6 @@
 [toolchain]
 channel = "{{ rust_toolchain }}"
 components = ["rustfmt", "clippy"]
+{%- if crate_kind == 'leptos' %}
+targets = ["wasm32-unknown-unknown"]
+{%- endif %}

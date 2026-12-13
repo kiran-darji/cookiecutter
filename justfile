@@ -43,12 +43,12 @@ new-template language:
     echo "Next: add language-specific questions/tasks to copier.yml, gated with: when: {{{{ language == '{{language}}' }}"
 
 # Smoke-test a template by generating it into a temp dir (no GitHub)
-test language="python":
+test language="python" *args:
     #!/usr/bin/env bash
     set -euo pipefail
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
     {{copier}} copy --trust --vcs-ref=HEAD --defaults \
-        -d language={{language}} -d project_name=smoke-test -d create_github_repo=false \
+        -d language={{language}} -d project_name=smoke-test -d create_github_repo=false {{args}} \
         "{{justfile_directory()}}" "$tmp/smoke-test"
     cd "$tmp/smoke-test" && just lint && just test

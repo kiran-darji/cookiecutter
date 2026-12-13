@@ -1,2 +1,4 @@
 /target/
-.copier-answers.yml
+{%- if crate_kind == 'leptos' %}
+/dist/
+{%- endif %}

@@ -19,6 +19,7 @@ just new-local my-project        # same, but skip GitHub
 just update ../my-project        # pull template changes into an existing project
 just templates                   # list available language templates
 just test                        # generate a throwaway project and run its lint + tests
+just test rust -d crate_kind=leptos  # extra args go to copier
 ```
 
 Copier asks the remaining questions interactively (description, visibility,
@@ -30,7 +31,7 @@ in the generated project so `just update` can re-apply template changes.
 | Language | Contents |
 |----------|----------|
 | python   | uv + `uv_build`, ruff, pytest, justfile, `src/` layout, optional torch/torchvision |
-| rust     | cargo (bin+lib or lib), rust-toolchain.toml, clippy, rustfmt, justfile, `tests/` integration tests |
+| rust     | cargo (bin+lib, lib, or Leptos CSR site built with trunk), rust-toolchain.toml, clippy, rustfmt, justfile, `tests/` integration tests |
 
 ## Adding a language
 

@@ -1,10 +1,26 @@
 # List available commands
 default:
     @just --list
+{%- if crate_kind == 'leptos' %}
+
+# Serve the site with live reload on http://127.0.0.1:8080
+serve:
+    trunk serve
+
+# Build the optimised static site into dist/
+release:
+    trunk build --release
+
+# Compile (debug, native + wasm)
+build:
+    cargo build --all-targets
+    cargo build --target wasm32-unknown-unknown
+{%- else %}
 
 # Compile (debug)
 build:
     cargo build --all-targets
+{%- endif %}
 {%- if crate_kind == 'bin' %}
 
 # Run the CLI entry point
@@ -19,18 +35,24 @@ release:
 # Type-check without producing binaries (fast)
 check:
     cargo check --all-targets
+{%- if crate_kind == 'leptos' %}
+    cargo check --target wasm32-unknown-unknown
+{%- endif %}
 
 # Lint and check formatting
 lint:
     cargo fmt --check
     cargo clippy --all-targets -- -D warnings
+{%- if crate_kind == 'leptos' %}
+    cargo clippy --target wasm32-unknown-unknown -- -D warnings
+{%- endif %}
 
 # Auto-format and fix lint issues
 fmt:
     cargo fmt
     cargo clippy --all-targets --fix --allow-dirty --allow-staged
 
-# Run tests
+# Run tests (natively; component logic should live in plain functions)
 test *args:
     cargo test {% raw %}{{args}}{% endraw %}
 
@@ -45,3 +67,6 @@ add *args:
 # Remove build artifacts
 clean:
     cargo clean
+{%- if crate_kind == 'leptos' %}
+    rm -rf dist
+{%- endif %}
