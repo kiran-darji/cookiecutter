@@ -13,6 +13,7 @@ language:
   choices:
     # >>> languages (managed by `just new-template`)
     - python
+    - rust
     # <<< languages
 
 project_name:
@@ -74,12 +75,43 @@ use_torch:
   default: false
   when: "{{ language == 'python' }}"
 
+# ------------------------------------------------------------------ rust ----
+crate_kind:
+  type: str
+  help: Crate kind
+  choices:
+    "Binary (CLI in src/main.rs + library in src/lib.rs)": bin
+    "Library only (src/lib.rs)": lib
+  default: bin
+  when: "{{ language == 'rust' }}"
+
+crate_name:
+  type: str
+  help: Rust library crate name (used in `use <crate_name>::...`)
+  default: "{{ project_name | lower | replace('-', '_') }}"
+  when: "{{ language == 'rust' }}"
+
+rust_edition:
+  type: str
+  help: Rust edition
+  default: "2024"
+  when: "{{ language == 'rust' }}"
+
+rust_toolchain:
+  type: str
+  help: Rust toolchain channel pinned in rust-toolchain.toml (stable, 1.100, nightly, ...)
+  default: stable
+  when: "{{ language == 'rust' }}"
+
 # ----------------------------------------------------------------- tasks ----
 # Tasks run inside the generated project. Requires `--trust`.
 _tasks:
   # python
   - command: uv sync
     when: "{{ language == 'python' }}"
+  # rust
+  - command: cargo generate-lockfile
+    when: "{{ language == 'rust' }}"
   # common (first generation only; `copier update` must not re-init or re-commit)
   - command: git init -q -b main
     when: "{{ _copier_operation == 'copy' }}"

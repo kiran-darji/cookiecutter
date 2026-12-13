@@ -1,0 +1,17 @@
+//! {{ description or project_name }}
+
+/// Returns the greeting printed by the CLI.
+#[must_use]
+pub fn greeting() -> String {
+    "Hello from {{ project_name }}!".to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn greeting_mentions_project() {
+        assert!(greeting().contains("{{ project_name }}"));
+    }
+}
