@@ -6,8 +6,16 @@
 
 Requires [rustup](https://rustup.rs/) and [just](https://github.com/casey/just).
 The toolchain is pinned in `rust-toolchain.toml` and installed automatically.
+{%- if crate_kind == 'leptos' %}
+This is a client-side rendered [Leptos](https://leptos.dev/) site built with
+[trunk](https://trunkrs.dev/) (`cargo install trunk --locked`).
+{%- endif %}
 
 ```sh
+{%- if crate_kind == 'leptos' %}
+just serve    # dev server with live reload on http://127.0.0.1:8080
+just release  # optimised static site in dist/
+{%- endif %}
 just build  # compile
 {%- if crate_kind == 'bin' %}
 just run    # run the CLI
@@ -17,6 +25,10 @@ just lint   # clippy + format check
 just fmt    # auto-format
 just add X  # add a dependency (cargo add)
 ```
+{%- if crate_kind == 'leptos' %}
+
+`dist/` is plain HTML, JS, wasm and CSS: deploy it to any static host.
+{%- endif %}
 
 ## Layout
 
@@ -26,6 +38,12 @@ Cargo.lock        # exact resolved versions (like uv.lock)
 src/lib.rs        # library crate root: declare modules with `mod foo;`
 {%- if crate_kind == 'bin' %}
 src/main.rs       # binary entry point, calls into the library
+{%- elif crate_kind == 'leptos' %}
+src/main.rs       # wasm entry point, mounts App to <body>
+index.html        # trunk entry point: links the wasm, CSS and assets
+Trunk.toml        # trunk build/serve settings
+style/main.css    # stylesheet (bundled by trunk)
+public/           # static files copied to dist/public/ as-is
 {%- endif %}
 tests/            # integration tests (public API only)
 ```

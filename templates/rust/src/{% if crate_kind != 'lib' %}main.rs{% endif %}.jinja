@@ -1,0 +1,10 @@
+{%- if crate_kind == 'leptos' -%}
+fn main() {
+    console_error_panic_hook::set_once();
+    leptos::mount::mount_to_body({{ crate_name }}::App);
+}
+{%- else -%}
+fn main() {
+    println!("{}", {{ crate_name }}::greeting());
+}
+{%- endif %}
